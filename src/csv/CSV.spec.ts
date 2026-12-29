@@ -37,6 +37,19 @@ describe('CSVParser and CSVWriter', () => {
   test('ParseAndWriteWithoutHeader', () => testParseAndWrite(new CSVOption().setIncludeHeader(false), testCsv));
   test('ParseAndWriteWithHeader', () => testParseAndWrite(new CSVOption(), testCsv));
   test('ParseAndWriteObj', () => testParseAndWrite(new CSVOption(), testObj));
+
+  test('quoted final fields do not add a column before CRLF', () => {
+    const opt = new CSVOption().setIncludeHeader(false);
+    expect(CSVParser.get().parse('x,"y"\r\nz', opt).toObject()).toEqual([['x', 'y'], ['z']]);
+    expect(CSVParser.get().parse('a,b\r\nx,"y"\r\n').toObject()).toEqual([{ a: 'x', b: 'y' }]);
+  });
+
+  test('quoted headers end at CRLF and quoted values keep embedded CRLF', () => {
+    const csv = 'a,"b"\r\n"x\r\ny",\r\n';
+    const header = CSVParser.get().readRecord(new StringCharSource(csv), new CSVOption());
+    expect(header).toEqual(['a', 'b']);
+    expect(CSVParser.get().parse(csv).toObject()).toEqual([{ a: 'x\r\ny', b: '' }]);
+  });
   
   test('testParseAndWriteJson', () => testParseAndWrite(new CSVOption(), csvWithJson));
 

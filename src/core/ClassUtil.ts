@@ -21,8 +21,13 @@ export class ClassUtil {
   }
 
   private static parseNumber(str: string): number | string {
-    const isDouble = str.indexOf('.') >= 0;
     const num = Number(str);
-    return Number.isNaN(num) || (!isDouble && num > Number.MAX_SAFE_INTEGER) ? str : num;
+    if (Number.isNaN(num))
+      return str;
+    if (Math.abs(num) <= Number.MAX_SAFE_INTEGER)
+      return num;
+    // Preserve large integer literals, including hex digits that look like exponents.
+    const isDouble = str.indexOf('.') >= 0 || /^[+-]?\d+[eE][+-]?\d+$/.test(str.trim());
+    return isDouble ? num : str;
   }
 }

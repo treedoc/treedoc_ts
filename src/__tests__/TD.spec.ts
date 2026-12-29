@@ -114,6 +114,10 @@ describe('TD', () => {
     expect(o.arrayRef).toBe(o.obj.specialArray);
   });
 
+  test('parse preserves empty keys in root and nested objects', () => {
+    expect(TD.parse('{"": 0, "a": {"": [1]}}')).toEqual({ '': 0, a: { '': [1] } });
+  });
+
   test('parseWithOption', () => {
     const o = TD.parse("a,b,c", { defaultRootType: TDNodeType.ARRAY });
     expect(o).toEqual(["a", "b", "c"]);
