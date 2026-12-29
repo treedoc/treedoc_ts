@@ -249,7 +249,7 @@ export class TDNode {
         return target.toObject(includeTdNode);
       console.warn(`Reference is not found: ref:${refVal}; current Node:${this.pathAsString}`);
     }
-    this.children?.forEach(c => c.key && (result[c.key] = c.toObject(includeTdNode)));
+    this.children?.forEach(c => c.key != null && (result[c.key] = c.toObject(includeTdNode)));
     return result;
   }
 

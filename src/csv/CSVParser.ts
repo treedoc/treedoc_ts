@@ -129,6 +129,9 @@ export class CSVParser {
         }
       }
       src.skipChars(" \t");
+      // Leave the newline for the record reader, just as for an unquoted field.
+      if (opt.recordSep === '\n' && src.startsWith('\r\n'))
+        src.skip();
     }
 
     const str = sb.toString();
